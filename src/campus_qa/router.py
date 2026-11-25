@@ -24,7 +24,7 @@ from .contracts import Intent
 _TOOL_PATTERNS: List[Tuple[str, str]] = [
     ("weather", r"天气|气温|温度|下雨|降雨|带伞|冷不冷|热不热|风力|几度"),
     ("campus_time", r"现在几点|几点了|当前时间|今天几号|今天日期|星期几|周几"),
-    ("campus_calendar", r"第几周|校历|学期|开学|放假|假期|什么时候开学"),
+    ("campus_calendar", r"第几周|校历|什么时候开学|几号开学|开学时间|哪天开学|什么时候放假|放假安排"),
     ("campus_phones", r"电话|联系方式|号码|找谁|打给谁|值班"),
 ]
 
@@ -149,8 +149,8 @@ def classify(
     life_score, life_hits = _score(_LIFE_COMPILED, text)
     chat_score, chat_hits = _score(_CHITCHAT_COMPILED, text)
 
-    # 1) 工具：只有明确时间/天气/校历/电话表述才抢路由
-    if tool:
+    # 1) 工具：只有明确时间/天气/校历/电话表述才抢路由；问题若同时含制度词，制度优先
+    if tool and policy_score == 0:
         return RouteDecision(
             intent=Intent.TOOL,
             confidence=min(1.0, 0.5 + 0.1 * len(text) / 10),
