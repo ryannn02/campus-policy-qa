@@ -54,7 +54,11 @@ def _fallback_body(hits: List[LifeHit]) -> str:
     return " ".join(sentences[:2]) if sentences else first[:120]
 
 
-def _life_answer(question: str, hits: List[LifeHit]) -> AnswerResult:
+def _life_answer(
+    question: str,
+    hits: List[LifeHit],
+    condense_question: Optional[str] = None,
+) -> AnswerResult:
     if not hits:
         return AnswerResult(
             question=question,
@@ -64,7 +68,9 @@ def _life_answer(question: str, hits: List[LifeHit]) -> AnswerResult:
             intent=Intent.LIFE,
         )
 
-    body = life_summary.condense(question, hits) or _fallback_body(hits)
+    # 追问继承时，精简生成要看到完整上下文（上一轮 + 本轮），
+    # 否则「那二楼呢？」这类省略指代会生成「资料里没有二楼」而丢掉已有话题。
+    body = life_summary.condense(condense_question or question, hits) or _fallback_body(hits)
     answer = f"{body}{life_summary.NOTE}"
 
     sources = [
@@ -196,7 +202,7 @@ def answer(question: str, session_id: Optional[str] = None) -> AnswerResult:
         query = text
         if decision.reason == "inherit" and last_question:
             query = _augment_for_followup(text, last_question)
-        result = _life_answer(text, life_store.search(query))
+        result = _life_answer(text, life_store.search(query), condense_question=query)
     elif decision.intent == Intent.TOOL:
         result = _tool_answer(text, decision.tool or "campus_time")
     elif decision.intent == Intent.CHITCHAT:
