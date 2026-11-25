@@ -58,6 +58,7 @@
 html,
 body {
   height: 100%;
+  overflow: hidden;
 }
 
 body {
@@ -98,6 +99,8 @@ a:hover {
   grid-template-columns: 236px minmax(0, 1fr);
   height: 100vh;
   height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
 }
 
 /* ---------------- 侧边栏 ---------------- */
@@ -189,6 +192,8 @@ a:hover {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   min-width: 0;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .topbar {
@@ -259,7 +264,9 @@ a:hover {
 /* ---------------- 聊天区 ---------------- */
 
 .chat {
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 24px 24px 8px;
   scroll-behavior: smooth;
   scrollbar-width: thin;
@@ -613,7 +620,9 @@ a:hover {
 /* ---------------- 输入区 ---------------- */
 
 .composer {
-  padding: 10px 24px 16px;
+  position: relative;
+  z-index: 10;
+  padding: 10px 24px max(16px, env(safe-area-inset-bottom));
   background: linear-gradient(to bottom, transparent, var(--bg) 40%);
 }
 
@@ -731,7 +740,7 @@ textarea::placeholder {
   }
 
   .composer {
-    padding: 8px 12px 12px;
+    padding: 8px 12px max(12px, env(safe-area-inset-bottom));
   }
 
   .bubble,
